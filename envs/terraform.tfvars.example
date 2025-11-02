@@ -1,0 +1,17 @@
+# Example terraform.tfvars file
+# Copy this file to terraform.tfvars and fill in your values
+
+# Required variables
+project_id            = "your-gcp-project-id"
+service_account_email = "your-service-account@your-project.iam.gserviceaccount.com"
+
+# Optional variables (with defaults)
+region              = "us-central1"
+zone                = "us-central1-c"
+node_count          = 1
+machine_type        = "e2-micro"
+disk_size           = 10
+startup_script_path = "scripts/startup-script.sh"
+
+# Ubuntu image (optional - uses latest Ubuntu 20.04 by default)
+base_image = "projects/ubuntu-os-cloud/global/images/ubuntu-2004-focal-v20240830"
