@@ -24,8 +24,6 @@ services:
       - "8080:80"
     environment:
       PMA_HOST: db
-      PMA_USER: ${MYSQL_USER}
-      PMA_PASSWORD: ${MYSQL_PASSWORD}
     restart: always
 
   wordpress:
