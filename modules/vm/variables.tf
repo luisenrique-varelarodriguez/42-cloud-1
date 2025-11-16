@@ -1,5 +1,5 @@
 variable "startup_script_path" {
-  description = "Ruta al script de inicio para la VM"
+  description = "Path to the startup script for the VM"
   type        = string
   default     = ""
 }

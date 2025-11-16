@@ -16,9 +16,9 @@ variable "zone" {
 }
 
 variable "startup_script_path" {
-  description = "Ruta al script de inicio para la VM"
-  type        = string
-  default     = ""
+	description = "Path to the startup script for the VM"
+	type        = string
+	default     = ""
 }
 variable "machine_type" {
 	description = "Machine type for instances"

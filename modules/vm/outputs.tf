@@ -1,4 +1,4 @@
 output "google_compute_instance_cloud_vm" {
-  description = "Instancias VM creadas por el módulo"
+  description = "VM instances created by the module"
   value       = google_compute_instance.cloud_vm
 }
