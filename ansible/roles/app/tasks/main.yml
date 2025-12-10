@@ -1,0 +1,25 @@
+---
+- name: Clone the project repository
+  git:
+    repo: 'https://github.com/luisenrique-varelarodriguez/42-cloud-1.git'
+    dest: /home/ubuntu/cloud-1
+    version: main
+
+- name: Copy .env file
+  copy:
+    src: ../services/.env
+    dest: /home/ubuntu/cloud-1/services/.env
+    owner: ubuntu
+    mode: '0600'
+
+- name: Copy SSL certificates
+  copy:
+    src: ../services/ssl/
+    dest: /home/ubuntu/cloud-1/services/ssl/
+    owner: ubuntu
+    mode: '0600'
+
+- name: Launch the infrastructure with Docker Compose
+  shell: docker-compose up -d
+  args:
+    chdir: /home/ubuntu/cloud-1/services
