@@ -1,0 +1,6 @@
+---
+- name: Cloud-1 Deployment Playbook
+  hosts: vm
+  become: true
+  roles:
+    - common
