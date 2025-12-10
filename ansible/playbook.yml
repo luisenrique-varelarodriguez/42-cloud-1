@@ -4,3 +4,9 @@
   become: true
   roles:
     - common
+    - role: geerlingguy.docker
+      vars:
+        docker_install_compose: false
+        docker_install_compose_plugin: true
+        docker_users:
+          - ubuntu
