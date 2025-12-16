@@ -1,25 +1,39 @@
 ---
+- name: Add GitHub to known hosts
+  known_hosts:
+    name: github.com
+    key: "{{ lookup('pipe', 'ssh-keyscan -t rsa github.com') }}"
+    state: present
+
+- name: Check if repository already exists
+  stat:
+    path: /home/kali/cloud-1
+  register: repo_exists
+
 - name: Clone the project repository
   git:
-    repo: 'https://github.com/luisenrique-varelarodriguez/42-cloud-1.git'
-    dest: /home/ubuntu/cloud-1
+    repo: 'git@github.com:luisenrique-varelarodriguez/42-cloud-1.git'
+    dest: /home/kali/cloud-1
     version: main
+    accept_hostkey: yes
+  become: no
+  when: not repo_exists.stat.exists
 
 - name: Copy .env file
   copy:
     src: ../services/.env
-    dest: /home/ubuntu/cloud-1/services/.env
-    owner: ubuntu
+    dest: /home/kali/cloud-1/services/.env
+    owner: kali
     mode: '0600'
 
 - name: Copy SSL certificates
   copy:
     src: ../services/ssl/
-    dest: /home/ubuntu/cloud-1/services/ssl/
-    owner: ubuntu
+    dest: /home/kali/cloud-1/services/ssl/
+    owner: kali
     mode: '0600'
 
 - name: Launch the infrastructure with Docker Compose
-  shell: docker-compose up -d
+  shell: docker compose up -d
   args:
-    chdir: /home/ubuntu/cloud-1/services
+    chdir: /home/kali/cloud-1/services

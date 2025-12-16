@@ -9,5 +9,5 @@
         docker_install_compose: false
         docker_install_compose_plugin: true
         docker_users:
-          - ubuntu
+          - kali
     - app
