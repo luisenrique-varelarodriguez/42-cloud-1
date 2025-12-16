@@ -9,8 +9,8 @@ service_account_email = "your-service-account@your-project.iam.gserviceaccount.c
 region              = "us-central1"
 zone                = "us-central1-c"
 node_count          = 1
-machine_type        = "e2-micro"
-disk_size           = 10
+machine_type        = "e2-standard"
+disk_size           = 30
 startup_script_path = "scripts/startup-script.sh"
 
 # Ubuntu image (optional - uses latest Ubuntu 20.04 by default)
