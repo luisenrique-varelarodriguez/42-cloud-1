@@ -23,8 +23,8 @@ module "vm" {
 
 module "firewall" {
   source      = "./modules/firewall"
-  name        = "allow-8080"
+  name        = "allow-web-services"
   network     = "default"
-  ports       = ["8080"]
-  target_tags = ["allow-8080"]
+  ports       = ["80", "443", "8080"]
+  target_tags = ["allow-web-services"]
 }
