@@ -19,19 +19,13 @@
   become: no
   when: not repo_exists.stat.exists
 
-- name: Copy .env file
+- name: Create .env from .env.example
   copy:
-    src: ../services/.env
+    src: /home/kali/cloud-1/services/.env.example
     dest: /home/kali/cloud-1/services/.env
-    owner: kali
-    mode: '0600'
-
-- name: Copy SSL certificates
-  copy:
-    src: ../services/ssl/
-    dest: /home/kali/cloud-1/services/ssl/
-    owner: kali
-    mode: '0600'
+    remote_src: yes
+    mode: '0644'
+  become: no
 
 - name: Launch the infrastructure with Docker Compose
   shell: docker compose up -d
