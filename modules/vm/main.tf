@@ -49,7 +49,7 @@ resource "google_compute_instance" "cloud_vm" {
     enable_vtpm                 = true
   }
 
-  tags = ["http-server", "https-server", "allow-8080"]
+  tags = ["http-server", "https-server", "allow-web-services"]
   labels = {
     goog-ec-src = "vm_add-tf"
   }
