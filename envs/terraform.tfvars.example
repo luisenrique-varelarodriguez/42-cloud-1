@@ -11,7 +11,7 @@ zone                = "us-central1-c"
 node_count          = 1
 machine_type        = "e2-medium"
 disk_size           = 30
-startup_script_path = "scripts/startup-script.sh"
+startup_script_path = ""
 
 # Ubuntu image (optional - uses latest Ubuntu 20.04 by default)
 base_image = "projects/ubuntu-os-cloud/global/images/ubuntu-2004-focal-v20240830"
