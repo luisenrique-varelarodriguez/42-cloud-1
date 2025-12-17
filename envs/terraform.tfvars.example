@@ -9,7 +9,7 @@ service_account_email = "your-service-account@your-project.iam.gserviceaccount.c
 region              = "us-central1"
 zone                = "us-central1-c"
 node_count          = 1
-machine_type        = "e2-standard"
+machine_type        = "e2-medium"
 disk_size           = 30
 startup_script_path = "scripts/startup-script.sh"
 
