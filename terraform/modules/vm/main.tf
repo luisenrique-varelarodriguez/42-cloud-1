@@ -32,7 +32,7 @@ resource "google_compute_instance" "cloud_vm" {
   }
 
   service_account {
-    email  = var.service_account_email
+    email = var.service_account_email
     scopes = [
       "https://www.googleapis.com/auth/devstorage.read_only",
       "https://www.googleapis.com/auth/logging.write",
