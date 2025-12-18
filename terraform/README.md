@@ -1,117 +1,146 @@
 # 🏗️ Terraform Infrastructure
 
-Este directorio contiene toda la configuración de infraestructura como código (IaC) para desplegar en Google Cloud Platform.
+This directory contains all Infrastructure as Code (IaC) configuration for deployment on Google Cloud Platform.
 
-## 📂 Estructura
+## 📂 Structure
 
 ```
 terraform/
-├── main.tf                    # Configuración principal (provider, módulos)
-├── backend.tf                 # Configuración de estado remoto (GCS)
-├── variables.tf               # Definición de variables de entrada
-├── outputs.tf                 # Outputs exportados (IPs, inventarios, etc)
-├── terraform.tfvars          # Valores de variables (no versionado)
-├── terraform.tfvars.example  # Plantilla de variables
+├── main.tf                    # Main configuration (provider, modules)
+├── backend.tf                 # Remote state configuration (GCS)
+├── variables.tf               # Input variable definitions
+├── outputs.tf                 # Exported outputs (IPs, Ansible inventory)
+├── terraform.tfvars           # Variable values (not versioned)
+├── terraform.tfvars.example   # Variable template
+├── README.md                  # This documentation
 │
-├── modules/                   # Módulos reutilizables
-│   ├── vm/                   # Módulo de VMs
-│   └── firewall/             # Módulo de reglas de firewall
+├── modules/                   # Reusable modules
+│   ├── vm/                    # VM module
+│   └── firewall/              # Firewall rules module
 │
-├── templates/                 # Templates para outputs
-│   └── inventory.tpl         # Template para inventario Ansible
-│
-└── environments/              # Configuraciones por entorno
-    └── (archivos .tfvars)
+└── environments/              # Environment-specific configurations
+    └── (.tfvars files)
 ```
 
-## 🚀 Uso
+## 🚀 Usage
 
-### Desde este directorio
+### From this directory
 
 ```bash
-# Inicializar
+# Initialize
 terraform init
 
-# Planificar cambios
+# Plan changes
 terraform plan
 
-# Aplicar infraestructura
+# Apply infrastructure
 terraform apply
 
-# Destruir todo
+# Destroy everything
 terraform destroy
 ```
 
-### Desde la raíz del proyecto
+### From project root
 
-Usa los scripts de automatización:
+Use automation scripts:
 
 ```bash
-# Deployment completo (Terraform + Ansible)
+# Complete deployment (Terraform + Ansible)
 ./scripts/deploy.sh
 
-# Solo destruir infraestructura
+# Destroy infrastructure only
 ./scripts/destroy.sh
 
-# Generar inventario de Ansible
+# Generate Ansible inventory
 ./scripts/generate-inventory.sh
 ```
 
-## 📋 Configuración
+## 📋 Configuration
 
-1. **Copia el archivo de ejemplo:**
+### Authentication
+The project uses your Google Cloud account credentials:
+
+```bash
+# Authenticate with your account
+gcloud auth login
+
+# Set project
+gcloud config set project inception-474507
+
+# Verify authentication
+gcloud auth list
+```
+
+### Variables
+1. **Copy the example file:**
    ```bash
    cp terraform.tfvars.example terraform.tfvars
    ```
 
-2. **Edita las variables:**
+2. **Edit the variables:**
    ```bash
    nano terraform.tfvars
    ```
 
-3. **Variables requeridas:**
-   - `project_id`: ID del proyecto GCP
-   - `service_account_email`: Email de la service account
+3. **Required variables:**
+   - `project_id`: GCP project ID
+   - `service_account_email`: Service account email
 
-## 🔐 Backend Remoto
+4. **Optional variables** (with default values):
+   - `region`: GCP region (default: us-central1)
+   - `zone`: GCP zone (default: us-central1-c)
+   - `machine_type`: Machine type (default: e2-medium)
+   - `node_count`: Number of VMs (default: 1)
+   - `disk_size`: Disk size in GB (default: 30)
 
-El estado de Terraform se almacena en Google Cloud Storage:
+## 🔐 Remote Backend
+
+Terraform state is stored in Google Cloud Storage:
 
 - **Bucket**: `inception-474507-terraform-state`
 - **Path**: `cloud-1/state/`
-- **Versionado**: Habilitado
-- **Locking**: Automático
+- **Versioning**: Enabled
+- **Locking**: Automatic
 
-### Ventajas
-- ✅ Estado compartido entre el equipo
-- ✅ Historial de versiones
-- ✅ Backup automático
-- ✅ State locking para evitar conflictos
+### Bucket creation (already configured)
+```bash
+# Create bucket
+gsutil mb -p inception-474507 -l us-central1 gs://inception-474507-terraform-state
+
+# Enable versioning
+gsutil versioning set on gs://inception-474507-terraform-state
+```
+
+### Benefits
+- ✅ Shared state across the team
+- ✅ Version history for rollback
+- ✅ Automatic backup
+- ✅ State locking to prevent conflicts
+- ✅ No sensitive information versioned in git
 
 ## 📤 Outputs
 
-Los outputs están configurados para integrarse con Ansible:
+Essential outputs configured:
 
-- `vm_public_ips`: IPs públicas de las VMs
-- `vm_names`: Nombres de las VMs
-- `ansible_inventory`: Inventario en formato INI (sensible)
-- `vm_instances`: Datos estructurados de todas las VMs
+- `vm_public_ips`: Public IPs of created VMs
+- `vm_names`: Names of created VMs
+- `ansible_inventory`: Inventory in INI format for Ansible (marked as sensitive)
 
-## 🔧 Módulos
+## 🔧 Modules
 
-### Módulo VM (`modules/vm/`)
-Crea instancias de Compute Engine con:
+### VM Module (`modules/vm/`)
+Creates Compute Engine instances with:
 - Ubuntu 20.04 LTS
-- Disco configurable
-- Service account configurada
-- Tags para firewall
+- Configurable disk
+- Configured service account
+- Firewall tags
 
-### Módulo Firewall (`modules/firewall/`)
-Crea reglas de firewall para:
+### Firewall Module (`modules/firewall/`)
+Creates firewall rules for:
 - HTTP (80)
 - HTTPS (443)
-- Aplicaciones custom (8080)
+- Custom applications (8080)
 
-## 📚 Más información
+## 📚 More Information
 
-Ver la [documentación principal](../README.md) del proyecto.
+See the [main documentation](../README.md) of the project.
