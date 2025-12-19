@@ -16,7 +16,7 @@ output "ansible_inventory" {
     ["[vm]"],
     [
       for instance in module.vm.google_compute_instance_cloud_vm :
-      "${instance.name} ansible_host=${instance.network_interface[0].access_config[0].nat_ip} ansible_user=kali ansible_ssh_private_key_file=~/.ssh/google_compute_engine ansible_ssh_common_args='-o StrictHostKeyChecking=no -o ForwardAgent=yes' ansible_pipelining=false"
+      "${instance.name} ansible_host=${instance.network_interface[0].access_config[0].nat_ip} ansible_ssh_private_key_file=~/.ssh/google_compute_engine"
     ]
   ))
 }
