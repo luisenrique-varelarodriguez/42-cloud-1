@@ -1,17 +1,18 @@
 ---
-- name: Add GitHub to known hosts
-  known_hosts:
-    name: github.com
-    key: "{{ lookup('pipe', 'ssh-keyscan -t rsa github.com') }}"
-    state: present
+- name: Ensure application directory exists
+  file:
+    path: "{{ app_path }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: '0755'
 
-- name: Clone or update repository
-  git:
-    repo: "{{ app_repo }}"
-    dest: "{{ app_path }}"
-    version: "{{ app_branch }}"
-    accept_hostkey: yes
-    update: yes
+- name: Copy services directory to VM
+  synchronize:
+    src: "{{ playbook_dir }}/../services/"
+    dest: "{{ docker_compose_path }}"
+    delete: no
+    recursive: yes
   become: no
 
 - name: Check if .env file exists
@@ -32,22 +33,15 @@
   debug:
     msg:
       - "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-      - "⚠️  IMPORTANT: .env file created from .env.example"
+      - "⚠️ IMPORTANT: .env file created from .env.example"
       - "📝 Edit it with your own credentials before production use:"
       - "   ssh {{ ansible_user }}@{{ ansible_host }}"
       - "   nano {{ docker_compose_path }}/.env"
       - "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
   when: not env_file.stat.exists
 
-- name: Ensure Docker Compose file exists
-  stat:
-    path: "{{ docker_compose_path }}/{{ docker_compose_file }}"
-  register: compose_file
-
 - name: Launch the infrastructure with Docker Compose
-  community.docker.docker_compose_v2:
-    project_src: "{{ docker_compose_path }}"
-    files:
-      - "{{ docker_compose_file }}"
-    state: present
-  when: compose_file.stat.exists
+  shell: docker compose up -d --build
+  args:
+    chdir: "{{ docker_compose_path }}"
+  become: no

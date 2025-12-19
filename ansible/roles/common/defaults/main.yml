@@ -1,6 +1,5 @@
 ---
 common_packages:
-  - git
   - python3-pip
   - vim
 
