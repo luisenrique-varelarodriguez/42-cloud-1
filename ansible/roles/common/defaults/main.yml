@@ -1,0 +1,7 @@
+---
+common_packages:
+  - git
+  - python3-pip
+  - vim
+
+apt_cache_valid_time: 3600

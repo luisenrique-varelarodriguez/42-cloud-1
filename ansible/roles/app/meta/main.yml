@@ -1,0 +1,5 @@
+
+# Role dependencies will be executed before this role
+dependencies:
+  - role: common
+  - role: geerlingguy.docker

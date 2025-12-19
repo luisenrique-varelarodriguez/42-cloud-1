@@ -1,11 +1,10 @@
+---
 - name: Update apt cache
   apt:
     update_cache: yes
-    cache_valid_time: 3600
+    cache_valid_time: "{{ apt_cache_valid_time }}"
 
 - name: Install basic packages
   apt:
-    name:
-      - git
-      - python3-pip
+    name: "{{ common_packages }}"
     state: present

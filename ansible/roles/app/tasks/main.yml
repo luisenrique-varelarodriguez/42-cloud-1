@@ -5,29 +5,49 @@
     key: "{{ lookup('pipe', 'ssh-keyscan -t rsa github.com') }}"
     state: present
 
-- name: Check if repository already exists
-  stat:
-    path: /home/kali/cloud-1
-  register: repo_exists
-
-- name: Clone the project repository
+- name: Clone or update repository
   git:
-    repo: 'git@github.com:luisenrique-varelarodriguez/42-cloud-1.git'
-    dest: /home/kali/cloud-1
-    version: main
+    repo: "{{ app_repo }}"
+    dest: "{{ app_path }}"
+    version: "{{ app_branch }}"
     accept_hostkey: yes
+    update: yes
   become: no
-  when: not repo_exists.stat.exists
 
-- name: Create .env from .env.example
+- name: Check if .env file exists
+  stat:
+    path: "{{ docker_compose_path }}/.env"
+  register: env_file
+
+- name: Copy .env.example to .env if it doesn't exist
   copy:
-    src: /home/kali/cloud-1/services/.env.example
-    dest: /home/kali/cloud-1/services/.env
+    src: "{{ docker_compose_path }}/.env.example"
+    dest: "{{ docker_compose_path }}/.env"
     remote_src: yes
     mode: '0644'
   become: no
+  when: not env_file.stat.exists
+
+- name: Display .env configuration warning on first run
+  debug:
+    msg:
+      - "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+      - "⚠️  IMPORTANT: .env file created from .env.example"
+      - "📝 Edit it with your own credentials before production use:"
+      - "   ssh {{ ansible_user }}@{{ ansible_host }}"
+      - "   nano {{ docker_compose_path }}/.env"
+      - "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+  when: not env_file.stat.exists
+
+- name: Ensure Docker Compose file exists
+  stat:
+    path: "{{ docker_compose_path }}/{{ docker_compose_file }}"
+  register: compose_file
 
 - name: Launch the infrastructure with Docker Compose
-  shell: docker compose up -d
-  args:
-    chdir: /home/kali/cloud-1/services
+  community.docker.docker_compose_v2:
+    project_src: "{{ docker_compose_path }}"
+    files:
+      - "{{ docker_compose_file }}"
+    state: present
+  when: compose_file.stat.exists

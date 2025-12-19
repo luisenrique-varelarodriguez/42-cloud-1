@@ -1,0 +1,18 @@
+---
+# Global variables for all hosts
+ansible_python_interpreter: /usr/bin/python3
+
+# Project configuration
+project_name: cloud-1
+project_repo: git@github.com:luisenrique-varelarodriguez/42-cloud-1.git
+project_branch: main
+project_path: /home/kali/cloud-1
+
+# Docker configuration
+docker_compose_version: "2.23.0"
+docker_users:
+  - kali
+
+# Application services
+services_path: "{{ project_path }}/services"
+docker_compose_file: "{{ services_path }}/docker-compose.yml"
