@@ -1,167 +1,407 @@
+# ☁️ Cloud-1: Automated Infrastructure Deployment
 
-# ☁️ **cloud-1** ☁️
+**Complete Infrastructure as Code solution for deploying web applications on Google Cloud Platform**
 
-This project automates the setup and management of cloud infrastructure on **Google Cloud Platform (GCP)** using Terraform. Here’s a detailed explanation of what it does:
+[![Terraform](https://img.shields.io/badge/Terraform-1.6+-623CE4?logo=terraform)](https://www.terraform.io/)
+[![Ansible](https://img.shields.io/badge/Ansible-2.14+-EE0000?logo=ansible)](https://www.ansible.com/)
+[![GCP](https://img.shields.io/badge/GCP-Cloud-4285F4?logo=google-cloud)](https://cloud.google.com/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker)](https://www.docker.com/)
 
-### 🛠️ **Overview**
-The project contains **Terraform configurations** to:
+## 📖 Overview
 
-- 🚀 Provision a **Virtual Machine (VM)** on GCP with flexible configuration.
-- 🐳 Deploy a **Docker-based application** on the VM (using a custom startup script).
+This project provides a **production-ready** automated deployment pipeline that provisions cloud infrastructure, configures servers, and deploys a complete web application stack - all with a single command.
 
-### 🔑 **Key Components**
+### 🏗️ Architecture
 
-#### 1. **Terraform Configuration**
-- **`main.tf`**: Main infrastructure configuration with parameterized resources.
-- **`terraform.tfvars`**: Project-specific variable values (not versioned for security).
-- **`terraform.tfvars.example`**: Template for configuration variables.
-
-#### 2. **Startup Script Variable**
-You can define the variable `startup_script_path` in your configuration to provide a custom startup script for the VM. The script itself is not included in the repository; you must create it and set its path in your Terraform variables.
-
-### 📋 **Prerequisites**
-
-- 🧩 [Terraform](https://www.terraform.io/downloads.html) installed on your local machine.
-- 🔧 **Google Cloud SDK** installed and configured.
-- 🌐 A **GCP project** with the necessary permissions.
-- 🔑 A **service account** with appropriate IAM roles.
-
-### 🚀 **Setup**
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/luisenrique-varelarodriguez/42-cloud-1.git
-   cd 42-cloud-1
-   ```
-
-2. **Configure variables:**
-   ```bash
-   # Copy the example file
-   cp envs/terraform.tfvars.example terraform.tfvars
-
-   # Edit with your values
-   nano terraform.tfvars
-   ```
-
-3. **Required variables in `terraform.tfvars`:**
-   ```hcl
-   project_id            = "your-gcp-project-id"
-   service_account_email = "your-service-account@project.iam.gserviceaccount.com"
-
-   # Optional (with defaults)
-   region      = "us-central1"
-   zone        = "us-central1-c"
-   node_count  = 1
-   machine_type = "e2-micro"
-   ```
-
-4. **Place the service account key** (if using key file authentication):
-   ```bash
-   # Place your service account JSON key in the project root
-   # Add to .env file or export as environment variable
-   export GOOGLE_APPLICATION_CREDENTIALS="./cloud-1-key.json"
-   ```
-
-### ▶️ **Usage**
-
-#### **Manual Terraform commands**
-```bash
-# Initialize Terraform
-terraform init
-
-# Plan the deployment
-terraform plan
-
-# Apply the configuration
-terraform apply
-
-# Destroy when done
-terraform destroy
+```
+┌─────────────────────────────────────────┐
+│         Google Cloud Platform           │
+│                                         │
+│  ┌───────────────────────────────────┐  │
+│  │      VM (Ubuntu 20.04 LTS)        │  │
+│  │      IP: known after apply tf     │  │
+│  │                                   │  │
+│  │  ┌─────────────────────────────┐  │  │
+│  │  │      Docker Services        │  │  │
+│  │  │                             │  │  │
+│  │  │  ┌──────┐     ┌──────────┐  │  │  │
+│  │  │  │Nginx │     │WordPress │  │  │  │
+│  │  │  │:80   │     │   :80    │  │  │  │
+│  │  │  │:443  │     └──────────┘  │  │  │
+│  │  │  └──────┘                   │  │  │
+│  │  │                             │  │  │
+│  │  │  ┌──────────┐   ┌────────┐  │  │  │
+│  │  │  │phpMyAdmin│   │MariaDB │  │  │  │
+│  │  │  │  :8080   │   │ :3306  │  │  │  │
+│  │  │  └──────────┘   └────────┘  │  │  │
+│  │  └─────────────────────────────┘  │  │
+│  └───────────────────────────────────┘  │
+│                   ↑                     │
+│           Firewall Rules                │
+│           - 80 (HTTP → HTTPS)           │
+│           - 443 (HTTPS + SSL)           │
+│           - 8080 (phpMyAdmin)           │
+└─────────────────────────────────────────┘
+                    │
+            GCS Backend
+            (State Storage)
 ```
 
-#### **Custom configuration**
-```bash
-# Use different variable values
-terraform plan -var="node_count=3" -var="machine_type=e2-small"
+### ✨ Features
 
-# Use different environment file
-terraform plan -var-file="envs/prod.tfvars"
+- ✅ **One-Command Deployment** - Terraform + Ansible automation
+- 🔐 **Secure by Default** - SSL/TLS, HTTP→HTTPS redirect, secrets in .env
+- 📦 **Modular Design** - Reusable Terraform modules
+- 🔄 **Remote State** - GCS backend with versioning & locking
+- 🎭 **Best Practices** - Ansible roles, proper gitignore, no secrets in git
+- 🐳 **Container Orchestration** - Docker Compose for easy management
+- 📊 **Production Ready** - Monitoring-ready, scalable architecture
+
+### 🛠️ Tech Stack
+
+| Layer | Technology | Purpose |
+|-------|------------|---------|
+| **Infrastructure** | Terraform 1.6+ | Provision GCP resources |
+| **Configuration** | Ansible 2.14+ | Configure servers & deploy apps |
+| **Cloud** | Google Cloud Platform | Compute infrastructure |
+| **Containers** | Docker + Compose | Application runtime |
+| **Web Server** | Nginx | Reverse proxy & SSL termination |
+| **Application** | WordPress latest | CMS |
+| **Database** | MariaDB latest | Data persistence |
+| **Admin** | phpMyAdmin latest | DB management UI |
+
+---
+
+## 🚀 Quick Start
+
+### Prerequisites
+
+- [Terraform](https://www.terraform.io/downloads) 1.6+
+- [Ansible](https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html) 2.14+
+- [Google Cloud SDK](https://cloud.google.com/sdk/docs/install) configured
+- SSH key pair (`~/.ssh/google_compute_engine`)
+- GCP project with Compute Engine API enabled
+
+### Installation
+
+```bash
+# 1. Clone repository
+git clone https://github.com/luisenrique-varelarodriguez/42-cloud-1.git
+cd 42-cloud-1
+
+# 2. Authenticate with Google Cloud
+gcloud auth login
+gcloud config set project YOUR-PROJECT-ID
+
+# 3. Configure Terraform variables
+cp terraform/terraform.tfvars.example terraform/terraform.tfvars
+vim terraform/terraform.tfvars  # Edit with your values
+
+# 4. Deploy everything (infrastructure + application)
+./scripts/deploy.sh
 ```
 
-### 🌐 **Accessing the Application**
+That's it! Your application will be available at the displayed IP address.
 
-1. **Discover the IP Address**:
-   ```bash
-   # Get the external IP of your instance(s)
-   gcloud compute instances list --filter="name~cloud-*" --format="table(name,EXTERNAL_IP)"
+---
 
-   # Or for a specific instance
-   gcloud compute instances describe cloud-1 --zone=us-central1-c --format='get(networkInterfaces[0].accessConfigs[0].natIP)'
-   ```
+## 📋 Configuration
 
-2. **Access WordPress**: Navigate to the discovered IP address. For example: `http://34.123.45.67`
+### Required Variables
 
-3. **Access phpMyAdmin**: Navigate to the discovered IP address on port 8080. For example: `http://34.123.45.67:8080`
+Edit `terraform/terraform.tfvars`:
 
-### 🔧 **Configuration Options**
+```hcl
+project_id            = "your-gcp-project-id"
+service_account_email = "your-sa@project.iam.gserviceaccount.com"
+```
 
-The project supports flexible configuration through variables:
+### Optional Variables (with defaults)
 
-| Variable                | Description             | Default         | Required |
-|-------------------------|------------------------ |-----------------|----------|
-| `project_id`            | GCP Project ID          | -               | ✅       |
-| `service_account_email` | Service account email   | -               | ✅       |
-| `region`                | GCP Region              | `us-central1`   | ❌       |
-| `zone`                  | GCP Zone                | `us-central1-c` | ❌       |
-| `node_count`            | Number of instances     | `1`             | ❌       |
-| `machine_type`          | Instance type           | `e2-micro`      | ❌       |
-| `disk_size`             | Boot disk size (GB)     | `10`            | ❌       |
-| `startup_script_path`   | Path to startup script  | (your value)    | ❌       |
+```hcl
+region       = "us-central1"        # GCP region
+zone         = "us-central1-c"      # GCP zone
+machine_type = "e2-medium"          # VM type
+node_count   = 1                    # Number of VMs
+disk_size    = 30                   # Disk size in GB
+```
 
-### 📁 **Project Structure**
+### Application Configuration
+
+After deployment, the `.env` file is automatically created. To customize:
+
+```bash
+# SSH into the server
+ssh kali@<VM_IP>
+
+# Edit environment variables
+vim /home/kali/cloud-1/services/.env
+
+# Restart services
+cd /home/kali/cloud-1/services
+docker compose restart
+```
+
+---
+
+## 📂 Project Structure
 
 ```
 cloud-1/
-├── main.tf                   # Main Terraform configuration (uses modules)
-├── variables.tf              # Global variable definitions
-├── outputs.tf                # Global outputs
-├── envs/                     # Environment-specific variables and state
-│   ├── prod.tfvars
-│   ├── terraform.tfvars.example
-├── modules/
-│   ├── vm/                   # VM module
-│   │   ├── main.tf
-│   │   ├── variables.tf
-│   │   └── outputs.tf
-│   └── firewall/             # Firewall module
-│       ├── main.tf
-│       ├── variables.tf
-│       └── outputs.tf
-└── README.md                 # Documentation
+├── terraform/                      # Infrastructure as Code
+│   ├── main.tf                     # Main configuration
+│   ├── backend.tf                  # GCS remote state
+│   ├── variables.tf                # Variable definitions
+│   ├── outputs.tf                  # Output values
+│   ├── modules/                    # Reusable modules
+│   │   ├── vm/                     # VM creation module
+│   │   └── firewall/               # Firewall rules module
+│   └── environments/               # Environment configs
+│
+├── ansible/                        # Configuration Management
+│   ├── playbook.yml                # Main playbook
+│   ├── ansible.cfg                 # Ansible configuration
+│   ├── requirements.yml            # External roles
+│   ├── inventory/                  # Dynamic inventory
+│   │   ├── hosts                   # Generated by Terraform
+│   │   └── group_vars/             # Global variables
+│   └── roles/                      # Custom roles
+│       ├── common/                 # Base packages
+│       └── app/                    # Application deployment
+│
+├── services/                       # Application stack
+│   ├── docker-compose.yml          # Service orchestration
+│   ├── .env.example                # Environment template
+│   ├── nginx/                      # Nginx configuration
+│   │   └── conf.d/
+│   │       └── default.conf        # Reverse proxy + SSL
+│   └── ssl/                        # SSL certificates
+│       ├── sscert.crt
+│       └── sskey.key
+│
+├── scripts/                        # Automation scripts
+│   ├── deploy.sh                   # Full deployment
+│   ├── destroy.sh                  # Cleanup
+│   └── generate-inventory.sh       # Ansible inventory
+│
+└── README.md                       # This file
 ```
 
-### 📦 **Modules**
+---
 
-- **modules/vm/**: Defines VM infrastructure.
-   - Variables: `project_id`, `region`, `zone`, `machine_type`, `node_count`, `disk_size`, `base_image`, `service_account_email`, `startup_script_path`
-   - Output: Created VM instances.
+## 🎯 Usage
 
-- **modules/firewall/**: Defines parameterized firewall rules.
-   - Variables: `network`, `name`, `ports`, `target_tags`
-   - Output: Created firewall rule name.
+### Deploy Infrastructure
 
-### 📤 **Useful Outputs**
+```bash
+# Full deployment (recommended)
+./scripts/deploy.sh
 
-After applying the infrastructure, you can check:
+# Or step by step:
+cd terraform
+terraform init
+terraform plan
+terraform apply
+cd ..
+./scripts/generate-inventory.sh
+cd ansible
+ansible-playbook playbook.yml
+```
 
-- `vm_public_ips`: Public IPs of created VMs
-- `vm_names`: Names of created VMs
-- `vm_zones`: Zones of created VMs
-- `firewall_rule_name`: Name of the created firewall rule
+### Manage Services
 
-### 🛡️ **Security Notes**
+```bash
+# SSH into server
+ssh kali@<VM_IP>
 
-- 🔒 `terraform.tfvars` is excluded from version control
-- 🔑 Service account keys should be handled securely
-- 🌐 Firewall rules allow access on port 8080 from anywhere
-- 🛡️ Shielded VM features are enabled for additional security
+# View running containers
+cd /home/kali/cloud-1/services
+docker compose ps
+
+# View logs
+docker compose logs -f
+
+# Restart services
+docker compose restart
+
+# Stop services
+docker compose down
+
+# Start services
+docker compose up -d
+```
+
+### Destroy Infrastructure
+
+```bash
+./scripts/destroy.sh
+```
+
+---
+
+## 🌐 Access Points
+
+After deployment, access your services at:
+
+- **WordPress**: `https://<VM_IP>` (redirects from HTTP)
+- **phpMyAdmin**: `http://<VM_IP>:8080`
+
+Get the IP address:
+```bash
+terraform -chdir=terraform output vm_public_ips
+```
+
+---
+
+## 🔐 Security
+
+### What's Protected
+
+- ✅ SSL/TLS encryption (HTTPS)
+- ✅ HTTP automatically redirects to HTTPS
+- ✅ `.env` file not versioned (secrets safe)
+- ✅ Terraform state in encrypted GCS bucket
+- ✅ Service account with minimal permissions
+- ✅ Firewall rules (only necessary ports)
+- ✅ SSH key-based authentication
+
+### Best Practices Implemented
+
+- Secrets stored in `.env` (not in code)
+- Remote state backend (team collaboration)
+- Version control exclusions (`.gitignore`)
+- Modular, reusable code
+- Automated inventory generation
+- Role-based Ansible structure
+
+---
+
+## 🔧 Advanced Configuration
+
+### Remote State Backend
+
+State is stored in Google Cloud Storage:
+
+```bash
+# Bucket: inception-474507-terraform-state
+# Path: cloud-1/state/
+# Features: Versioning + Locking enabled
+```
+
+View state:
+```bash
+gsutil ls gs://inception-474507-terraform-state/cloud-1/state/
+```
+
+### Custom Environments
+
+```bash
+# Use different environment
+terraform -chdir=terraform apply -var-file="environments/prod.tfvars"
+```
+
+### Scaling
+
+```bash
+# Deploy multiple VMs
+terraform apply -var="node_count=3"
+```
+
+---
+
+## 📊 Outputs
+
+After deployment, Terraform provides:
+
+```bash
+terraform -chdir=terraform output
+```
+
+Available outputs:
+- `vm_public_ips` - Public IP addresses
+- `vm_names` - Instance names
+- `ansible_inventory` - Generated inventory (sensitive)
+
+---
+
+## 🐛 Troubleshooting
+
+### Common Issues
+
+**SSH Connection Fails:**
+```bash
+# Check if key exists
+ls -la ~/.ssh/google_compute_engine
+
+# Generate if missing
+ssh-keygen -t rsa -f ~/.ssh/google_compute_engine -C kali
+```
+
+**Terraform State Lock:**
+```bash
+# Force unlock if needed
+terraform -chdir=terraform force-unlock <LOCK_ID>
+```
+
+**Ansible Role Not Found:**
+```bash
+# Install Galaxy roles
+ansible-galaxy install -r ansible/requirements.yml
+```
+
+**Docker Services Not Starting:**
+```bash
+# SSH into server and check logs
+ssh kali@<VM_IP>
+cd /home/kali/cloud-1/services
+docker compose logs
+```
+
+---
+
+## 📚 Documentation
+
+- [Terraform Docs](terraform/README.md)
+- [Ansible Docs](ansible/README.md)
+- [Services Docs](services/README.md)
+
+---
+
+## 🤝 Contributing
+
+This project follows best practices for IaC and configuration management:
+
+1. Test changes locally
+2. Update documentation
+3. Follow existing code style
+4. Commit with meaningful messages
+
+---
+
+## 📄 License
+
+MIT License - see [LICENSE](LICENSE) file
+
+---
+
+## 👤 Author
+
+**Luis Enrique Varela**
+- GitHub: [@luisenrique-varelarodriguez](https://github.com/luisenrique-varelarodriguez)
+- Project: [42-cloud-1](https://github.com/luisenrique-varelarodriguez/42-cloud-1)
+
+---
+
+## 🎓 42 School Project
+
+This is a project for **42 School** demonstrating:
+- Infrastructure as Code with Terraform
+- Configuration Management with Ansible
+- Cloud computing on GCP
+- Container orchestration
+- DevOps automation
+- Security best practices
+
+---
+
+Made with ❤️ at [42 School](https://www.42.fr/)
