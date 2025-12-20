@@ -43,7 +43,6 @@ ansible-playbook -i inventory/hosts playbook.yml
 - Ansible 2.14+
 - SSH access to VMs
 - SSH key configured: `~/.ssh/google_compute_engine`
-- ForwardAgent enabled for GitHub access
 
 ## 🔧 Configuration
 
@@ -51,14 +50,13 @@ ansible-playbook -i inventory/hosts playbook.yml
 
 Optimized configuration with:
 - SSH pipelining for performance
-- ForwardAgent for GitHub cloning
 - Roles path including Galaxy roles
 
 ### Roles
 
 - **common**: Base system packages and configuration
 - **geerlingguy.docker**: Docker and Docker Compose installation (Galaxy)
-- **app**: Application deployment with Docker Compose
+- **app**: Copies application files to VM and deploys with Docker Compose
 
 ## 📝 Notes
 

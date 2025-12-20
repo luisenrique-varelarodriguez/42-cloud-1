@@ -4,13 +4,13 @@ Ansible role for deploying the Cloud-1 application with Docker Compose.
 
 ## 📖 Description
 
-This role clones the project repository, configures environment variables, and launches services using Docker Compose.
+This role copies the application files to the VM, configures environment variables, and launches services using Docker Compose.
 
 ## ✅ Tasks
 
-1. Configure GitHub in SSH known_hosts
-2. Clone/update project repository
-3. Copy `.env.example` to `.env` (manual editing required)
+1. Create application directory
+2. Copy services directory to the VM using synchronize
+3. Copy `.env.example` to `.env` if it doesn't exist (manual editing required)
 4. Launch services with Docker Compose
 
 ## ⚙️ Variables
@@ -18,23 +18,22 @@ This role clones the project repository, configures environment variables, and l
 See [`defaults/main.yml`](defaults/main.yml) for configurable variables:
 
 - `app_user`: System user for the application (default: `kali`)
-- `app_path`: Path where repository is cloned (default: `/home/kali/cloud-1`)
-- `app_repo`: Git repository URL
-- `app_branch`: Branch to deploy (default: `main`)
+- `app_path`: Base path for the application (default: `/home/kali/cloud-1`)
+- `docker_compose_path`: Path where Docker Compose files are located (default: `/home/kali/cloud-1/services`)
 
 ## 🔧 Environment Configuration
 
-The role creates `.env` from `.env.example`. After first deployment:
+The role creates `.env` from `.env.example` automatically. After first deployment:
 
 ```bash
 # SSH into the VM
 ssh kali@<VM_IP>
 
 # Edit environment variables
-vim /home/kali/cloud-1/services/.env
+vim {{ docker_compose_path }}/.env
 
 # Restart services
-cd /home/kali/cloud-1/services
+cd {{ docker_compose_path }}
 docker compose restart
 ```
 
