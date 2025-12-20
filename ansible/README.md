@@ -61,6 +61,10 @@ Optimized configuration with:
 ## 📝 Notes
 
 - The inventory file `inventory/hosts` is **auto-generated** from Terraform outputs
-- The `.env` file is automatically created from `.env.example` on the VM
+- Environment variables (`.env`):
+  - **Auto-generated** from `.env.example` if not present
+  - **Copied** if you provide your own `services/.env` file
+- SSL certificates:
+  - **Auto-generated** if `services/ssl/` is empty (self-signed, 365 days)
+  - **Copied** if you provide your own in `services/ssl/*.crt` and `services/ssl/*.key`
 - Secrets are **never stored in git** - only `.env.example` is versioned
-- SSL certificates are copied from local `services/ssl/` to the VM

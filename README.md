@@ -128,7 +128,12 @@ disk_size    = 30                   # Disk size in GB
 
 ### Application Configuration
 
-After deployment, the `.env` file is automatically created. To customize:
+Environment variables are handled automatically:
+
+**Option 1: Auto-generated (default)**
+- If no `.env` exists, it's created automatically from `.env.example`
+- Contains default values that should be customized
+- Edit after deployment:
 
 ```bash
 # SSH into the server
@@ -141,6 +146,27 @@ vim /home/kali/cloud-1/services/.env
 cd /home/kali/cloud-1/services
 docker compose restart
 ```
+
+**Option 2: Use your own .env**
+- Place your configured `.env` in `services/` before deploying
+- It will be copied to the VM automatically
+- Perfect for production with pre-configured secrets
+
+### SSL Certificates
+
+SSL certificates are handled automatically:
+
+**Option 1: Auto-generated (default)**
+- Self-signed certificates are generated automatically on first deployment
+- Valid for 365 days
+- Browser will show security warning (expected)
+
+**Option 2: Use your own certificates**
+- Place your certificates in `services/ssl/` before deploying:
+  - `services/ssl/sscert.crt` (certificate)
+  - `services/ssl/sskey.key` (private key)
+- They will be copied to the VM automatically
+- Perfect for production with Let's Encrypt or commercial certificates
 
 ---
 
@@ -174,9 +200,7 @@ cloud-1/
 │   ├── nginx/                      # Nginx configuration
 │   │   └── conf.d/
 │   │       └── default.conf        # Reverse proxy + SSL
-│   └── ssl/                        # SSL certificates
-│       ├── sscert.crt
-│       └── sskey.key
+│   └── ssl/                        # SSL certificates (auto-generated)
 │
 ├── scripts/                        # Automation scripts
 │   ├── deploy.sh                   # Full deployment
@@ -258,6 +282,7 @@ terraform -chdir=terraform output vm_public_ips
 
 - ✅ SSL/TLS encryption (HTTPS)
 - ✅ HTTP automatically redirects to HTTPS
+- ✅ Self-signed certificates auto-generated per VM
 - ✅ `.env` file not versioned (secrets safe)
 - ✅ Terraform state in encrypted GCS bucket
 - ✅ Service account with minimal permissions

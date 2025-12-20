@@ -36,9 +36,42 @@
       - "⚠️ IMPORTANT: .env file created from .env.example"
       - "📝 Edit it with your own credentials before production use:"
       - "   ssh {{ ansible_user }}@{{ ansible_host }}"
-      - "   nano {{ docker_compose_path }}/.env"
+      - "   vim {{ docker_compose_path }}/.env"
       - "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
   when: not env_file.stat.exists
+
+- name: Ensure SSL directory exists
+  file:
+    path: "{{ docker_compose_path }}/ssl"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: '0755'
+
+- name: Check if SSL certificates exist
+  stat:
+    path: "{{ docker_compose_path }}/ssl/sskey.key"
+  register: ssl_cert
+
+- name: Generate self-signed SSL certificate
+  shell: |
+    openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+      -keyout {{ docker_compose_path }}/ssl/sskey.key \
+      -out {{ docker_compose_path }}/ssl/sscert.crt \
+      -subj "/C=ES/ST=State/L=City/O=42School/OU=Cloud-1/CN={{ ansible_host }}"
+  become: no
+  when: not ssl_cert.stat.exists
+
+- name: Display SSL certificate info on first generation
+  debug:
+    msg:
+      - "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+      - "🔐 Self-signed SSL certificate generated automatically"
+      - "📋 Common Name (CN): {{ ansible_host }}"
+      - "⏰ Valid for: 365 days"
+      - "⚠️ Browser will show security warning (expected for self-signed)"
+      - "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+  when: not ssl_cert.stat.exists
 
 - name: Launch the infrastructure with Docker Compose
   shell: docker compose up -d --build
