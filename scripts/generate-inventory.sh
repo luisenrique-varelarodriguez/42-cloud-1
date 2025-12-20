@@ -8,4 +8,4 @@ cd "$ROOT/terraform"
 [ -d .terraform ] || { echo -e "${RED}Run terraform init${NC}"; exit 1; }
 terraform output -raw ansible_inventory > "$ROOT/ansible/inventory/hosts" || { echo -e "${RED}Run terraform apply${NC}"; exit 1; }
 cat "$ROOT/ansible/inventory/hosts"
-echo -e "\n${GREEN}✓ Ready${NC}"
+echo -e "\n${GREEN}✓ Inventory generated${NC}"

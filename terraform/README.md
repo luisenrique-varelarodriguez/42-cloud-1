@@ -14,12 +14,9 @@ terraform/
 ├── terraform.tfvars.example   # Variable template
 ├── README.md                  # This documentation
 │
-├── modules/                   # Reusable modules
-│   ├── vm/                    # VM module
-│   └── firewall/              # Firewall rules module
-│
-└── environments/              # Environment-specific configurations
-    └── (.tfvars files)
+└── modules/                   # Reusable modules
+    ├── vm/                    # VM module
+    └── firewall/              # Firewall rules module
 ```
 
 ## 🚀 Usage

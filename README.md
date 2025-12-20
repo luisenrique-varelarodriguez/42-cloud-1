@@ -153,10 +153,9 @@ cloud-1/
 │   ├── backend.tf                  # GCS remote state
 │   ├── variables.tf                # Variable definitions
 │   ├── outputs.tf                  # Output values
-│   ├── modules/                    # Reusable modules
-│   │   ├── vm/                     # VM creation module
-│   │   └── firewall/               # Firewall rules module
-│   └── environments/               # Environment configs
+│   └── modules/                    # Reusable modules
+│       ├── vm/                     # VM creation module
+│       └── firewall/               # Firewall rules module
 │
 ├── ansible/                        # Configuration Management
 │   ├── playbook.yml                # Main playbook
@@ -293,13 +292,6 @@ View state:
 gsutil ls gs://inception-474507-terraform-state/cloud-1/state/
 ```
 
-### Custom Environments
-
-```bash
-# Use different environment
-terraform -chdir=terraform apply -var-file="environments/prod.tfvars"
-```
-
 ### Scaling
 
 ```bash
@@ -361,9 +353,9 @@ docker compose logs
 
 ## 📚 Documentation
 
-- [Terraform Docs](terraform/README.md)
-- [Ansible Docs](ansible/README.md)
-- [Services Docs](services/README.md)
+- [Terraform Docs](terraform/README.md) - Infrastructure provisioning
+- [Ansible Docs](ansible/README.md) - Configuration management
+- [Scripts Docs](scripts/README.md) - Automation scripts
 
 ---
 
