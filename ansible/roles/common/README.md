@@ -19,6 +19,8 @@ See [`defaults/main.yml`](defaults/main.yml):
 - `apt_cache_valid_time`: APT cache validity in seconds (default: 3600)
 
 ## 💡 Usage
+
+```yaml
 - hosts: all
   roles:
     - common
