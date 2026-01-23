@@ -48,3 +48,27 @@ variable "service_account_email" {
   description = "Service account email for instances"
   type        = string
 }
+
+variable "firewall_name" {
+  description = "Name of the firewall rule"
+  type        = string
+  default     = "allow-web-services"
+}
+
+variable "firewall_network" {
+  description = "Network to apply the firewall rule"
+  type        = string
+  default     = "default"
+}
+
+variable "firewall_ports" {
+  description = "Ports to allow in the firewall rule"
+  type        = list(string)
+  default     = ["80", "443", "8080"]
+}
+
+variable "firewall_target_tags" {
+  description = "Target tags for the firewall rule"
+  type        = list(string)
+  default     = ["allow-web-services"]
+}

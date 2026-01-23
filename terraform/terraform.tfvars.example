@@ -15,3 +15,9 @@ startup_script_path = ""
 
 # Ubuntu image (optional - uses latest Ubuntu 20.04 by default)
 base_image = "projects/ubuntu-os-cloud/global/images/ubuntu-2004-focal-v20240830"
+
+# Firewall configuration (optional - has defaults)
+firewall_name        = "allow-web-services"
+firewall_network     = "default"
+firewall_ports       = ["80", "443", "8080"]
+firewall_target_tags = ["allow-web-services"]
