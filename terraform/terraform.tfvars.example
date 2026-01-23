@@ -2,19 +2,19 @@
 # Copy this file to terraform.tfvars and fill in your values
 
 # Required variables
-project_id            = "your-gcp-project-id"
-service_account_email = "your-service-account@your-project.iam.gserviceaccount.com"
+project_id                 = "your-gcp-project-id"
+vm_service_account_email   = "your-service-account@your-project.iam.gserviceaccount.com"
 
 # Optional variables (with defaults)
-region              = "us-central1"
-zone                = "us-central1-c"
-node_count          = 1
-machine_type        = "e2-medium"
-disk_size           = 30
-startup_script_path = ""
+region                  = "us-central1"
+zone                    = "us-central1-c"
+vm_node_count           = 1
+vm_machine_type         = "e2-medium"
+vm_disk_size            = 30
+vm_startup_script_path  = ""
 
 # Ubuntu image (optional - uses latest Ubuntu 20.04 by default)
-base_image = "projects/ubuntu-os-cloud/global/images/ubuntu-2004-focal-v20240830"
+vm_base_image = "projects/ubuntu-os-cloud/global/images/ubuntu-2004-focal-v20240830"
 
 # Firewall configuration (optional - has defaults)
 firewall_name        = "allow-web-services"
